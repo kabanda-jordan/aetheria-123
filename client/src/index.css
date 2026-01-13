@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-50: #f0fdfa;
+  --color-primary-100: #ccfbf1;
+  --color-primary-200: #99f6e4;
+  --color-primary-300: #5eead4;
+  --color-primary-400: #2dd4bf;
+  --color-primary-500: #14b8a6;
+  --color-primary-600: #0d9488;
+  --color-primary-700: #0f766e;
+  --color-primary-800: #115e59;
+  --color-primary-900: #134e4a;
+
+  /* Modern Dark Palette */
+  --color-background-dark: #020617;
+  /* Deepest slate */
+  --color-surface-dark: #0f172a;
+  /* Navbar/Card background */
+  --color-border-dark: #1e293b;
+  /* Slate-800 border */
+  --color-accent-green: #22c55e;
+
+  --font-sans: "Inter", "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", "Space Grotesk", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background-dark text-slate-100 selection:bg-primary-500/30 selection:text-primary-100;
+    font-variant-ligatures: normal;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-surface-dark/50 backdrop-blur-xl border border-border-dark rounded-3xl transition-all duration-300;
+  }
+
+  .premium-glow {
+    @apply relative;
+  }
+
+  .premium-glow::after {
+    content: '';
+    @apply absolute -inset-1 bg-gradient-to-r from-primary-500 to-accent-green opacity-0 blur-xl transition-opacity duration-500 -z-10 rounded-3xl;
+  }
+
+  .premium-glow:hover::after {
+    @apply opacity-30;
+  }
+
+  .btn-premium {
+    @apply px-6 py-3 rounded-2xl font-semibold transition-all duration-300 flex items-center justify-center gap-2;
+  }
+
+  .btn-primary {
+    @apply bg-primary-600 text-white hover:bg-primary-500 shadow-lg shadow-primary-900/40;
+  }
+
+  .btn-outline {
+    @apply border border-border-dark bg-transparent text-slate-300 hover:bg-slate-800 hover:text-white;
+  }
+
+  .noise-overlay {
+    background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+    @apply opacity-[0.03] pointer-events-none fixed inset-0 z-[100];
+  }
+
+  .stat-card {
+    @apply bg-surface-dark/50 backdrop-blur-xl border border-border-dark rounded-3xl transition-all duration-300 p-6 flex flex-col gap-2 hover:border-primary-500/50 hover:bg-surface-dark/80;
+  }
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  @apply bg-background-dark;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-slate-800 rounded-full hover:bg-slate-700;
+}
+
+/* Animations */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes pulse-soft {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 3s ease-in-out infinite;
+}
+
+.gradient-text {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-white via-primary-200 to-primary-500;
+}
+
+/* Text Effects */
+.stroke-text {
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.1);
+  color: transparent;
+}
+
+/* Marquee Animation */
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}

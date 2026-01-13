@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  SELLER
+  ADMIN
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  passwordHash  String?        // Optional for OAuth users
+  googleId      String?        @unique
+  githubId      String?        @unique
+  avatar        String?
+  role          Role           @default(USER)
+  emailVerified Boolean        @default(false)
+  verificationToken String?
+  resetToken        String?
+  resetTokenExpiry  DateTime?
+  
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  
+  // Relations
+  products      Product[]
+  activityLogs  ActivityLog[]
+  refreshTokens RefreshToken[]
+}
+
+model RefreshToken {
+  id          String   @id @default(uuid())
+  tokenHash   String   @unique
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revoked     Boolean  @default(false)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  replacedByToken String? // Security audit trail for rotation
+  ipAddress   String?     // Security audit
+}
+
+model Product {
+  id           String         @id @default(uuid())
+  name         String
+  sku          String         @unique
+  category     String
+  price        Float
+  status       String         @default("Healthy") // Healthy, Warning, Critical
+  images       String[]
+  description  String?
+  brand        String?
+  isDeleted    Boolean        @default(false)
+  deletedAt    DateTime?
+  
+  userId       String
+  user         User           @relation(fields: [userId], references: [id])
+  
+  inventory    Inventory?
+  metrics      ProductMetric[]
+  
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model Inventory {
+  id                 String   @id @default(uuid())
+  productId          String   @unique
+  product            Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  stockLevel         Int      @default(0)
+  lowStockThreshold  Int      @default(10)
+  updatedAt          DateTime @updatedAt
+}
+
+model ProductMetric {
+  id         String   @id @default(uuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  metricType String
+  value      Float
+  timestamp  DateTime @default(now())
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  action     String
+  entityType String
+  entityId   String
+  timestamp  DateTime @default(now())
+}

@@ -1,0 +1,12 @@
+node_modules
+.env
+.env.local
+.env.development
+.env.production
+.DS_Store
+dist
+build
+coverage
+.vscode
+server/.env
+client/.env
